@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Plane detection (play on a real table): access to the room's spatial data. -->
+    <uses-permission android:name="com.picovr.permission.SPATIAL_DATA" />
+
+    <application
+        android:name=".platform.SpatialApplication"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_spatial_launcher"
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
+        android:roundIcon="@mipmap/ic_spatial_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SpatialApp"
+        tools:targetApi="31">
+
+        <activity
+            android:name=".platform.LaunchActivity"
+            android:exported="true"
+            android:theme="@style/Theme.SpatialApp">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Default Stage: the app launches straight into full space. -->
+
+            <!-- The unique name/id of the Stage. -->
+            <meta-data
+                android:name="pico.spatial.stage.id"
+                android:value="SnackStackStage" />
+
+            <!-- Stage style
+                "0": Automatic, "1": Mixed (virtual content over the real room's video see-through),
+                "2": Progressive, "3": Full (needs a skybox and IBL, or the room renders black).
+                Mixed keeps the player's real kitchen visible behind the deli counter. -->
+            <meta-data
+                android:name="pico.spatial.stage.style"
+                android:value="1" />
+
+        </activity>
+    </application>
+
+</manifest>

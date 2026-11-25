@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated in the style of the kit's ingredient icons (flat fill, ink outline). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="80dp" android:height="80dp" android:viewportWidth="80" android:viewportHeight="80">
+    <path android:pathData="M40,9 C42,13 44,16 47,18" android:strokeColor="#4A2416" android:strokeWidth="9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M40,9 C42,13 44,16 47,18" android:strokeColor="#43A047" android:strokeWidth="4.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M40,22 C22,17 11,30 13,46 C14,61 24,71 32,69 C36,68 38,64 40,64 C42,64 44,68 48,69 C56,71 66,61 67,46 C69,30 58,17 40,22 Z" android:fillColor="#E53935" android:strokeColor="#4A2416" android:strokeWidth="3.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M40,30 C37,42 37,54 40,63" android:strokeColor="#B71C1C" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M29,23 C33,17 47,17 51,23 C47,27 33,27 29,23 Z" android:fillColor="#4CAF50" android:strokeColor="#4A2416" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M23,36 C22,44 24,52 28,57" android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeAlpha="0.75" />
+</vector>
