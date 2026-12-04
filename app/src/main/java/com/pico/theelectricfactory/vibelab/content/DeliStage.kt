@@ -865,8 +865,8 @@ fun DeliStage() {
         flownCards.filter { id -> state.orders.any { it.id == id } }.toSet() + setOfNotNull(hole?.second?.id, arriving) + unseenOrders
     // The ticket waits for the card: an order whose card is still flying in (or about to) is not
     // on the ticket yet, which says "Waiting…" until the card has landed in its place.
-    val ticketOrder = state.first?.takeIf { it.id != arriving && it.id !in unseenOrders }
-    val leftTicketOrder = state.boardOrders.getOrNull(1)?.takeIf { it.id != arriving && it.id !in unseenOrders }
+    val ticketOrder = ticketView(state.first?.takeIf { it.id != arriving && it.id !in unseenOrders })
+    val leftTicketOrder = ticketView(state.boardOrders.getOrNull(1)?.takeIf { it.id != arriving && it.id !in unseenOrders })
     val panelOrders =
         if (hole == null || state.orders.any { it.id == hole.second.id }) state.orders
         else state.orders.toMutableList().apply { add(hole.first.coerceAtMost(size), hole.second) }
@@ -1679,3 +1679,12 @@ private fun wrapAngle(a: Float): Float {
 /** One sRGB channel (0..1) as linear light. */
 private fun srgbToLinear(c: Float): Float =
     if (c <= 0.04045f) c / 12.92f else Math.pow(((c + 0.055f) / 1.055f).toDouble(), 2.4).toFloat()
+
+/**
+ * The order as the ticket shows it. Its patience changes on every tick, but the ticket does not
+ * show it: the same instance is handed over until something the ticket shows changes, so the
+ * ticket panel skips recomposing (and redrawing) 20 times a second.
+ */
+@Composable
+private fun ticketView(order: Order?): Order? =
+    remember(order?.id, order?.built, order?.vip, order?.mistakes, order?.exit) { order }

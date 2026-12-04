@@ -2,8 +2,8 @@
 (
     customLayerData = {
         string Copyright = "Copyright 2022 - 2024 PICO. All rights reserved."
-        string RuntimeVersion = "Runtime V6.1.0.0.rls.25"
-        string Version = "Spatial Editor V6.1.7"
+        string RuntimeVersion = "Runtime V6.3.0.0.mol.20261018"
+        string Version = "Spatial Editor V6.2.7"
     }
     defaultPrim = "Root"
     metersPerUnit = 1
@@ -15,69 +15,10 @@ def Xform "Root"
     reorder nameChildren = ["TablePivot", "Marker_Materials", "Jar_Materials", "Fx_Materials"]
     def Xform "TablePivot"
     {
-        reorder nameChildren = ["stack_table", "SpotLight", "SpotLight_1", "DirectionalLight"]
-        def "stack_table" (
-            prepend references = @../Models/stack_table.usdz@
-        )
-        {
-            quatf xformOp:orient = (0.7071067, -0.7071068, 0, 0) (
-                customData = {
-                    float3 euler = (-90, 0, 0)
-                }
-            )
-            float3 xformOp:scale = (0.45, 0.44999996, 0.44999996)
-            float3 xformOp:translate = (0, 0, 0)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-            over "Tray_Small"
-            {
-                token visibility = "inherited"
-
-                over "Tray_Ingredients"
-                {
-                    token visibility = "inherited"
-                }
-
-                over "Tray_Slots"
-                {
-                    token visibility = "inherited"
-                }
-
-                over "Ingredient_Tray"
-                {
-                    token visibility = "inherited"
-                }
-            }
-
-            over "Sauce_Stack"
-            {
-                token visibility = "invisible"
-            }
-
-            over "Sauce_Bottles"
-            {
-                token visibility = "inherited"
-            }
-
-            over "Cutting_Board"
-            {
-                token visibility = "inherited"
-            }
-
-            over "Tray_Large"
-            {
-                token visibility = "invisible"
-            }
-
-            over "Cutting_Board_Long"
-            {
-                token visibility = "invisible"
-            }
-        }
-
+        reorder nameChildren = ["SpotLight", "stack_table", "SpotLight_1", "DirectionalLight"]
         def Xform "SpotLight"
         {
-            token visibility = "inherited"
+            token visibility = "invisible"
             quatf xformOp:orient = (0.8612812, -0.49726096, -0.0905243, -0.052264232) (
                 customData = {
                     float3 euler = (-60, -12, 0)
@@ -96,9 +37,68 @@ def Xform "Root"
             }
         }
 
+        def "stack_table" (
+            prepend references = @../Models/stack_table.usdz@
+        )
+        {
+            quatf xformOp:orient = (0.7071067, -0.7071068, 0, 0) (
+                customData = {
+                    float3 euler = (-90, 0, 0)
+                }
+            )
+            float3 xformOp:scale = (0.45, 0.44999984, 0.44999984)
+            float3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            over "Sauce_Stack"
+            {
+                token visibility = "invisible"
+            }
+
+            over "Sauce_Bottles"
+            {
+                token visibility = "inherited"
+            }
+
+            over "Tray_Small"
+            {
+                token visibility = "inherited"
+
+                over "Ingredient_Tray"
+                {
+                    token visibility = "inherited"
+                }
+
+                over "Tray_Slots"
+                {
+                    token visibility = "inherited"
+                }
+
+                over "Tray_Ingredients"
+                {
+                    token visibility = "inherited"
+                }
+            }
+
+            over "Cutting_Board_Long"
+            {
+                token visibility = "invisible"
+            }
+
+            over "Tray_Large"
+            {
+                token visibility = "invisible"
+            }
+
+            over "Cutting_Board"
+            {
+                token visibility = "inherited"
+            }
+        }
+
         def Xform "SpotLight_1"
         {
-            token visibility = "inherited"
+            token visibility = "invisible"
             quatf xformOp:orient = (0.8612812, -0.49726096, 0.0905243, 0.052264232) (
                 customData = {
                     float3 euler = (-60, 12, 0)
@@ -119,7 +119,7 @@ def Xform "Root"
 
         def Xform "DirectionalLight"
         {
-            token visibility = "inherited"
+            token visibility = "invisible"
             quatf xformOp:orient = (0.6517907, -0.2624778, 0.51748055, 0.48835257) (
                 customData = {
                     float3 euler = (-57.950172, 52.009056, 43.451378)
@@ -133,6 +133,7 @@ def Xform "Root"
             {
                 uniform token info:id = "DirectionalLightComponent"
                 uint64 info:typeId = 2727022354109603371
+                float intensity = 1500
             }
         }
     }

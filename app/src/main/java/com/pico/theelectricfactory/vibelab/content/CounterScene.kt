@@ -287,6 +287,8 @@ internal class CounterScene(
         tableTop = if (table != null) Vector3(table.center.x, table.max.y, table.center.z) else Vector3(boardCenter.x, boardTop - 0.02f, boardCenter.z)
         tableSize = if (table != null) table.size else Vector3(CounterFrame.WIDTH_M, 0f, CounterFrame.DEPTH_M)
         confetti = ConfettiFx(root, bank)
+        // On a real table only (setVirtualTable).
+        root.findEntity(NodeNames.TABLE_SHADOW)?.enabled = false
     }
 
     // -----------------------------------------------------------------------------------------
@@ -420,7 +422,7 @@ internal class CounterScene(
             // "<X>_Tray" is the template; pieces come shallowest first.
             val template = found.firstOrNull { it.getName().endsWith(NodeNames.PIECE_SUFFIXES.first()) } ?: found.first()
             val slot = slots[ingredient]
-            val home = (slot ?: template).getVisualBounds(root).center + Vector3(0f, 0.02f, 0f)
+            val home = (slot ?: template).boxIn(root).center + Vector3(0f, 0.02f, 0f)
             val parent = found.first().getParent() ?: continue
             val group = hoverGroup(parent, found, listOfNotNull(slot) + found, around = slot ?: template)
             val item = TrayItem(ingredient, group, group.transform?.position ?: Vector3.ZERO, extra, template, home)
@@ -428,6 +430,31 @@ internal class CounterScene(
             sources += Source(ingredient, group, template, home, extra = extra, item = item)
         }
         slots.keys.filter { it !in pieces }.forEach { Log.w(TAG, "Slot for $it has no pieces in it") }
+    }
+
+    /** An axis-aligned box, in some entity's space. */
+    private class Box(val min: Vector3, val max: Vector3) {
+        val center get() = (min + max) * 0.5f
+    }
+
+    /**
+     * Where this entity is, as a box in [space]'s axes: its visual bounds, or for an empty tray slot
+     * (the model draws all the slots as one mesh, `Tray_Slots_Merged`, and keeps each
+     * "<Ingredient>_Slot" only as a point at its centre) a slot-sized box around that point.
+     */
+    private fun Entity.boxIn(space: Entity): Box {
+        if (getChildren().isNotEmpty() || !getName().endsWith(NodeNames.SLOT_SUFFIX)) {
+            val b = getVisualBounds(space)
+            return Box(b.min, b.max)
+        }
+        val h = SLOT_HALF_SIZE
+        val corners = listOf(-1f, 1f).flatMap { x -> listOf(-1f, 1f).flatMap { y -> listOf(-1f, 1f).map { z ->
+            convertPositionTo(Vector3(x * h.x, y * h.y, z * h.z), space)
+        } } }
+        return Box(
+            Vector3(corners.minOf { it.x }, corners.minOf { it.y }, corners.minOf { it.z }),
+            Vector3(corners.maxOf { it.x }, corners.maxOf { it.y }, corners.maxOf { it.z }),
+        )
     }
 
     /** Bread: the slices ("Bread_1"…) in the basket; the first is the template. Basket and slices can be pinched. */
@@ -461,7 +488,7 @@ internal class CounterScene(
      * [trimBack] (0–1) takes that share of the box off its far side, away from the player.
      */
     private fun hoverGroup(parent: Entity, pieces: List<Entity>, covered: List<Entity>, around: Entity, trimBack: Float = 0f): Entity {
-        val centre = around.getVisualBounds(parent).center
+        val centre = around.boxIn(parent).center
         val group = Entity().apply {
             if (components[TransformComponent::class.java] == null) components.set(TransformComponent())
             components[TransformComponent::class.java]?.position = centre
@@ -480,7 +507,7 @@ internal class CounterScene(
         // A box around the centre reaching every covered thing, a little generous.
         var half = Vector3.ZERO
         for (e in covered) {
-            val b = e.getVisualBounds(parent)
+            val b = e.boxIn(parent)
             half = Vector3(
                 max(half.x, max(kotlin.math.abs(b.min.x - centre.x), kotlin.math.abs(b.max.x - centre.x))),
                 max(half.y, max(kotlin.math.abs(b.min.y - centre.y), kotlin.math.abs(b.max.y - centre.y))),
@@ -678,6 +705,8 @@ internal class CounterScene(
     /** Shows or hides the virtual table itself (hidden when the counter stands on a real table). */
     fun setVirtualTable(visible: Boolean) {
         root.findEntity(NodeNames.TABLE)?.enabled = visible
+        // The virtual table has the counter's shadows baked into it; a real one gets them from this.
+        root.findEntity(NodeNames.TABLE_SHADOW)?.enabled = !visible
     }
 
     /** Puts the large tray (3-row body and back row) on the counter, or takes it away. */
@@ -1558,6 +1587,13 @@ internal class CounterScene(
         /** How far in front of the till screen's front face its figures float (m). */
         const val TILL_TEXT_OFFSET_M = 0.003f
 
+        /**
+         * Half the size of a tray slot, in its own axes (model units): the model keeps each
+         * "<Ingredient>_Slot" only as its centre (all the slots are drawn as one mesh), and every
+         * slot is this size. Change it with the model's slots.
+         */
+        val SLOT_HALF_SIZE = Vector3(0.1175f, 0.1053f, 0.0516f)
+
         /** How much bigger than the slot (or basket) its hover area is. */
         const val HOVER_MARGIN = 1.05f
         /**
@@ -1698,6 +1734,8 @@ internal object NodeNames {
     const val TILL_SCREEN = "CR_Screen"
     /** The virtual table top, hidden when playing on a real table. */
     const val TABLE = "Table"
+    /** A transparent plane over the virtual table's top with the counter's baked shadows: shown only on a real table. */
+    const val TABLE_SHADOW = "Table_Shadow"
     /** The paper on the board: the sandwich is built at its centre. */
     const val BOARD_SURFACE = "Board_Paper"
     const val BELL = "Service_Bell"
@@ -1707,7 +1745,10 @@ internal object NodeNames {
     const val TRAY_SMALL_BODY = "Ingredient_Tray"
     /** The back row of extra ingredients and a 3-row body: on the counter in third-row shifts. */
     const val TRAY_LARGE = "Tray_Large"
-    /** In the tray: "<Ingredient>_Slot" is the hollow, "<Ingredient>_Tray" / "_Tray_2" the pieces in it. */
+    /**
+     * In the tray: "<Ingredient>_Slot" marks the hollow (an empty node at its centre: the hollows
+     * are drawn together as `Tray_Slots_Merged`), "<Ingredient>_Tray" / "_Tray_2" the pieces in it.
+     */
     const val SLOT_SUFFIX = "_Slot"
     val PIECE_SUFFIXES = listOf("_Tray", "_Tray_2")
     const val BREAD_BASKET = "Bread_Basket"

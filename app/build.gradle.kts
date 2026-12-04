@@ -4,6 +4,12 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Composables skip when their inputs have not changed, unstable ones (the game's data classes)
+// included: the panels then redraw only when what they show changes, not on every 20 Hz tick.
+composeCompiler {
+    enableStrongSkippingMode = true
+}
+
 android {
     namespace = "com.pico.theelectricfactory.vibelab"
     compileSdk = 35
@@ -12,8 +18,8 @@ android {
         applicationId = "com.pico.theelectricfactory.vibelab.snackstackdelishop"
         minSdk = 35
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         ndk { abiFilters.add("arm64-v8a") }
     }
