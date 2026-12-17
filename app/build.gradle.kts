@@ -15,11 +15,11 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.pico.theelectricfactory.vibelab.snackstackdelishop"
+        applicationId = "com.theelectricfactory.vibelab.snackstackdelishop"
         minSdk = 35
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 1
+        versionName = "1.0"
 
         ndk { abiFilters.add("arm64-v8a") }
     }
@@ -60,7 +60,6 @@ dependencies {
     implementation(libs.tracking)
     // Plane detection: play on a real table.
     implementation(libs.sense)
-    implementation(project(":editor-asset"))
 }
 
 // Load-bearing: SpatialUI ships its own fork of compose.ui / compose.foundation under

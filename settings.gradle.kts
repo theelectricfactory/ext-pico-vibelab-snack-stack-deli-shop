@@ -9,8 +9,8 @@ pluginManagement {
         }
         mavenCentral()
         gradlePluginPortal()
-        // Required: every com.pico.spatial.* artifact and the com.pico.spatial.tools plugin
-        // resolve only from here.
+        // PICO's public repository for com.pico.spatial.* plugins. The app's Spatial SDK artifacts
+        // resolve only from it too (below).
         maven {
             url = uri("https://artifact.bytedance.com/repository/Volcengine")
             name = ""
@@ -31,4 +31,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "snackstackdelishop"
 include(":app")
-include(":editor-asset")
